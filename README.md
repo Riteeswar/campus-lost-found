@@ -181,6 +181,7 @@ check is <http://localhost:5000/api/health>.
 | `npm run dev` | Start with `node --watch` (auto restart) |
 | `npm run seed` | Insert demo users, items and claims (idempotent) |
 | `npm run seed:fresh` | Delete all items and claims first, then seed |
+| `npm run check:db` | Diagnose the MongoDB layer: connection, write/read, indexes, aggregations, seeded data |
 
 ---
 
@@ -448,6 +449,8 @@ curl -s http://localhost:5000/api/admin/stats -H "Authorization: Bearer $TOKEN" 
 ---
 
 ## 13. Troubleshooting
+
+Run `npm run check:db` first — it reports exactly which part of the database layer is failing.
 
 | Symptom | Cause / fix |
 |---|---|
