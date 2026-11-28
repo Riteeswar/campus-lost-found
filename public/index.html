@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Campus Lost and Found Portal - report, search and claim lost or found items at Sai University." />
+  <title>Campus Lost &amp; Found | Sai University</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔎</text></svg>" />
+</head>
+<body>
+  <header class="site-header" id="site-header"></header>
+
+  <main>
+    <!-- ============ Hero + quick search ============ -->
+    <section class="hero">
+      <div class="container">
+        <p class="hero__eyebrow">Sai University · Campus portal</p>
+        <h1>Lost something? Found something?</h1>
+        <p class="hero__lead">
+          Report an item in under a minute, search what others have reported, and claim
+          what belongs to you. Every report is tracked until the item is back with its owner.
+        </p>
+
+        <form class="search-bar" id="search-form" role="search" autocomplete="off">
+          <label class="sr-only" for="search-input">Search items</label>
+          <input
+            type="search"
+            id="search-input"
+            name="q"
+            placeholder="Search by item name, description or campus location…"
+            aria-describedby="search-hint"
+          />
+          <button class="btn btn--primary" type="submit">Search</button>
+        </form>
+        <p id="search-hint" class="sr-only">Results update as you type.</p>
+
+        <div class="stat-row" id="home-stats" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ============ Filters + results ============ -->
+    <section class="section">
+      <div class="container">
+        <form class="filters" id="filter-form" aria-label="Filter listings">
+          <div class="field">
+            <label for="filter-type">Listing type</label>
+            <div class="chip-group" id="type-chips" role="group" aria-label="Listing type">
+              <button type="button" class="chip is-active" data-type="all">All</button>
+              <button type="button" class="chip" data-type="Lost">Lost</button>
+              <button type="button" class="chip" data-type="Found">Found</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="filter-category">Category</label>
+            <select id="filter-category" name="category">
+              <option value="all">All categories</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="filter-location">Campus location</label>
+            <select id="filter-location" name="location">
+              <option value="all">All locations</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="filter-sort">Sort by</label>
+            <select id="filter-sort" name="sort">
+              <option value="newest">Newest reported</option>
+              <option value="oldest">Oldest reported</option>
+              <option value="event_newest">Incident date (new → old)</option>
+              <option value="event_oldest">Incident date (old → new)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="filter-status">Status</label>
+            <select id="filter-status" name="status">
+              <option value="all">Any status</option>
+              <option value="Open">Open</option>
+              <option value="Claimed">Claimed</option>
+              <option value="Resolved">Resolved</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="sr-only">Reset</label>
+            <button class="btn btn--ghost" type="reset" id="reset-filters">Clear filters</button>
+          </div>
+        </form>
+
+        <div class="results-head">
+          <h2 id="results-title">Recently reported</h2>
+          <p class="muted small" id="results-count" aria-live="polite"></p>
+        </div>
+
+        <div class="grid" id="items-grid"></div>
+        <nav class="pagination" id="pagination" aria-label="Result pages"></nav>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>Campus Lost &amp; Found Portal · Web Technology and Internet Programming project</span>
+      <span>Built with Node.js, Express, MongoDB and vanilla JavaScript</span>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/home.js"></script>
+</body>
+</html>

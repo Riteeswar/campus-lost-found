@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Report an item | Campus Lost &amp; Found</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="site-header" id="site-header"></header>
+
+  <main class="section">
+    <div class="container" style="max-width: 860px">
+      <div class="row row--between" style="margin-bottom: 1.25rem">
+        <div>
+          <h1 id="page-title">Report a lost or found item</h1>
+          <p class="muted" id="page-subtitle">
+            Give as much detail as you can — it helps the right person find your report.
+          </p>
+        </div>
+        <a class="btn btn--ghost btn--sm" href="/index.html">← Back to listings</a>
+      </div>
+
+      <section class="form-card">
+        <form id="report-form" novalidate>
+          <div class="form-grid">
+            <div class="field field--full">
+              <label for="type">Listing type <span aria-hidden="true">*</span></label>
+              <div class="chip-group" id="type-chips" role="group" aria-label="Listing type">
+                <button type="button" class="chip is-active" data-type="Lost">I lost this item</button>
+                <button type="button" class="chip" data-type="Found">I found this item</button>
+              </div>
+              <input type="hidden" id="type" name="type" value="Lost" />
+              <span class="field__error" data-error-for="type"></span>
+            </div>
+
+            <div class="field field--full">
+              <label for="title">Item name <span aria-hidden="true">*</span></label>
+              <input type="text" id="title" name="title" required minlength="3" maxlength="120"
+                     placeholder="e.g. Black Dell Inspiron laptop" />
+              <span class="field__error" data-error-for="title"></span>
+            </div>
+
+            <div class="field">
+              <label for="category">Category <span aria-hidden="true">*</span></label>
+              <select id="category" name="category" required>
+                <option value="">Select a category</option>
+              </select>
+              <span class="field__error" data-error-for="category"></span>
+            </div>
+
+            <div class="field">
+              <label for="location">Campus location <span aria-hidden="true">*</span></label>
+              <input type="text" id="location" name="location" required maxlength="80"
+                     list="location-options" placeholder="e.g. Central Library - 2nd floor" />
+              <datalist id="location-options"></datalist>
+              <span class="field__error" data-error-for="location"></span>
+            </div>
+
+            <div class="field">
+              <label for="date">Date lost / found <span aria-hidden="true">*</span></label>
+              <input type="date" id="date" name="date" required />
+              <span class="field__error" data-error-for="date"></span>
+            </div>
+
+            <div class="field">
+              <label for="image">Photo (optional)</label>
+              <input type="file" id="image" name="image" accept="image/png,image/jpeg,image/webp,image/gif" />
+              <span class="hint">JPG, PNG, WEBP or GIF · up to 2 MB</span>
+              <span class="field__error" data-error-for="image"></span>
+              <img id="image-preview" class="image-preview" alt="Selected item photo preview" />
+            </div>
+
+            <div class="field field--full">
+              <label for="description">Description <span aria-hidden="true">*</span></label>
+              <textarea id="description" name="description" required minlength="10" maxlength="1000"
+                        placeholder="Colour, brand, distinguishing marks, what was inside, where exactly you last saw it…"></textarea>
+              <span class="hint"><span id="desc-count">0</span>/1000 characters</span>
+              <span class="field__error" data-error-for="description"></span>
+            </div>
+          </div>
+
+          <!-- CUSTOM FEATURE: duplicate / similar item alert -->
+          <div id="duplicate-panel" style="margin-top: 1.25rem"></div>
+
+          <div id="form-alert" role="alert" style="margin-top: 1rem"></div>
+
+          <div class="row" style="margin-top: 1.5rem">
+            <button class="btn btn--primary" type="submit" id="submit-btn">Submit report</button>
+            <button class="btn btn--ghost" type="button" id="cancel-btn">Cancel</button>
+            <button class="btn btn--danger" type="button" id="delete-btn" hidden>Delete report</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="/js/report.js"></script>
+</body>
+</html>

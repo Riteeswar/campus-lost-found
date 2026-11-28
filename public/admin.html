@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin dashboard | Campus Lost &amp; Found</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="site-header" id="site-header"></header>
+
+  <main class="section">
+    <div class="container">
+      <div class="row row--between" style="margin-bottom: 1.5rem">
+        <div>
+          <h1>Admin dashboard</h1>
+          <p class="muted">Moderate listings, decide claims and watch the recovery numbers.</p>
+        </div>
+        <button class="btn btn--ghost btn--sm" type="button" id="refresh-btn">Refresh data</button>
+      </div>
+
+      <section class="stats-grid" id="admin-stats" aria-live="polite"></section>
+
+      <div class="row row--between" style="margin-bottom: 1rem">
+        <nav class="tabs" role="tablist" aria-label="Admin sections" style="margin:0; flex:1">
+          <button class="tab is-active" role="tab" aria-selected="true" data-tab="claims">
+            Claims <span class="tab__count" id="count-claims">0</span>
+          </button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="items">
+            All listings <span class="tab__count" id="count-items">0</span>
+          </button>
+        </nav>
+
+        <div class="field" style="min-width: 190px">
+          <label for="claim-filter" class="sr-only">Filter claims by status</label>
+          <select id="claim-filter">
+            <option value="all">All claim statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="Approved">Approved</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+        </div>
+      </div>
+
+      <section id="panel-claims" class="tab-panel">
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">All claims submitted on the portal</caption>
+            <thead>
+              <tr>
+                <th scope="col">Item</th>
+                <th scope="col">Claimant</th>
+                <th scope="col">Proof</th>
+                <th scope="col">Submitted</th>
+                <th scope="col">Status</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="claims-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-items" class="tab-panel" hidden>
+        <div class="row" style="margin-bottom: 0.9rem">
+          <div class="field" style="min-width: 220px; flex: 1">
+            <label for="item-search" class="sr-only">Search listings</label>
+            <input type="search" id="item-search" placeholder="Search listings by title or location…" />
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">All listings on the portal</caption>
+            <thead>
+              <tr>
+                <th scope="col">Item</th>
+                <th scope="col">Type</th>
+                <th scope="col">Reported by</th>
+                <th scope="col">Location</th>
+                <th scope="col">Status</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="items-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="/js/admin.js"></script>
+</body>
+</html>

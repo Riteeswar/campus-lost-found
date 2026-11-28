@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create account | Campus Lost &amp; Found</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="site-header" id="site-header"></header>
+
+  <main class="auth-wrap">
+    <div class="container">
+      <section class="form-card auth-card">
+        <div class="auth-card__head">
+          <h1>Create your account</h1>
+          <p>It takes a few seconds and lets you report and claim items.</p>
+        </div>
+
+        <form id="register-form" novalidate>
+          <div class="stack">
+            <div class="field">
+              <label for="name">Full name</label>
+              <input type="text" id="name" name="name" autocomplete="name" required
+                     minlength="2" maxlength="60" placeholder="Your full name" />
+              <span class="field__error" data-error-for="name"></span>
+            </div>
+
+            <div class="field">
+              <label for="email">Email address</label>
+              <input type="email" id="email" name="email" autocomplete="email" required
+                     placeholder="you@saiuniversity.edu.in" />
+              <span class="field__error" data-error-for="email"></span>
+            </div>
+
+            <div class="field">
+              <label for="phone">Phone (optional)</label>
+              <input type="tel" id="phone" name="phone" autocomplete="tel" maxlength="15"
+                     placeholder="10-digit mobile number" />
+              <span class="field__error" data-error-for="phone"></span>
+            </div>
+
+            <div class="field">
+              <label for="password">Password</label>
+              <input type="password" id="password" name="password" autocomplete="new-password"
+                     required minlength="6" placeholder="At least 6 characters" />
+              <span class="hint">Use at least 6 characters. Stored as a bcrypt hash.</span>
+              <span class="field__error" data-error-for="password"></span>
+            </div>
+
+            <div class="field">
+              <label for="confirmPassword">Confirm password</label>
+              <input type="password" id="confirmPassword" name="confirmPassword"
+                     autocomplete="new-password" required minlength="6" />
+              <span class="field__error" data-error-for="confirmPassword"></span>
+            </div>
+
+            <div id="form-alert" role="alert"></div>
+
+            <button class="btn btn--primary btn--block" type="submit" id="submit-btn">
+              Create account
+            </button>
+          </div>
+        </form>
+
+        <p class="auth-footer">
+          Already registered? <a href="/login.html">Log in</a>
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="/js/auth-page.js"></script>
+</body>
+</html>

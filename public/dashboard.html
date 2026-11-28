@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My dashboard | Campus Lost &amp; Found</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="site-header" id="site-header"></header>
+
+  <main class="section">
+    <div class="container">
+      <div class="row row--between" style="margin-bottom: 1.5rem">
+        <div>
+          <h1 id="greeting">My dashboard</h1>
+          <p class="muted">Manage your reports and follow up on your claims.</p>
+        </div>
+        <a class="btn btn--primary" href="/report.html">+ Report an item</a>
+      </div>
+
+      <div class="stats-grid" id="dash-stats"></div>
+
+      <nav class="tabs" role="tablist" aria-label="Dashboard sections">
+        <button class="tab is-active" role="tab" aria-selected="true" data-tab="items">
+          My reports <span class="tab__count" id="count-items">0</span>
+        </button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="sent">
+          Claims I sent <span class="tab__count" id="count-sent">0</span>
+        </button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="received">
+          Claims received <span class="tab__count" id="count-received">0</span>
+        </button>
+      </nav>
+
+      <section id="panel-items" class="tab-panel">
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">My reported items</caption>
+            <thead>
+              <tr>
+                <th scope="col">Item</th>
+                <th scope="col">Type</th>
+                <th scope="col">Location</th>
+                <th scope="col">Status</th>
+                <th scope="col">Claims</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="my-items-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-sent" class="tab-panel" hidden>
+        <div id="sent-claims"></div>
+      </section>
+
+      <section id="panel-received" class="tab-panel" hidden>
+        <div id="received-claims"></div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="/js/dashboard.js"></script>
+</body>
+</html>
