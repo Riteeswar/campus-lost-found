@@ -423,30 +423,25 @@ curl -s http://localhost:5000/api/admin/stats -H "Authorization: Bearer $TOKEN" 
 
 ## 12. Deployment
 
-### MongoDB Atlas (database)
+Full step-by-step guide: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — MongoDB Atlas + Render,
+including the free-tier caveats and a verification checklist.
 
-1. Create a free M0 cluster at <https://cloud.mongodb.com>.
-2. Database Access → add a user with a strong password.
-3. Network Access → allow `0.0.0.0/0` (or your host's IPs).
-4. Copy the connection string and append the database name:
-   `mongodb+srv://user:pass@cluster0.xxxxx.mongodb.net/campus_lost_found`
+The short version:
 
-### Render / Railway (application)
+1. **Database** — create a free M0 cluster on MongoDB Atlas, allow `0.0.0.0/0`, and copy the
+   `mongodb+srv://` string with `/campus_lost_found` as the database name.
+2. **Seed it from your laptop** — point `MONGO_URI` in `.env` at Atlas, then
+   `npm run check:db` and `npm run seed`. Render's free plan has no shell, so the data must be
+   loaded this way.
+3. **Deploy** — Render → *New +* → *Blueprint* → pick this repository. `render.yaml` configures
+   the build (`npm install`), start (`npm start`), health check (`/api/health`) and generates
+   `JWT_SECRET`; you only paste `MONGO_URI` when prompted.
+4. **Verify** — `/api/health` returns 200, the home page shows the seeded items, and the admin
+   login reaches the dashboard.
 
-1. Push the repository to GitHub.
-2. New → Web Service → connect the repository.
-3. Build command: `npm install` · Start command: `npm start`.
-4. Add environment variables: `MONGO_URI`, `JWT_SECRET`, `NODE_ENV=production`, `PORT` (the
-   platform usually injects this).
-5. Deploy, then run the seed once from the platform shell (or locally against Atlas):
-   `npm run seed`.
-
-> **Note on uploads:** free tiers use an ephemeral filesystem, so uploaded images disappear on
-> redeploy. For a permanently hosted demo either commit the demo images, use an external image
-> URL (the form accepts an `https://` URL via the API), or swap `multer` disk storage for a
-> cloud bucket. Everything else — including the database — persists.
-
----
+> **Uploads on free hosting:** Render's filesystem is ephemeral, so uploaded images are lost on
+> redeploy. Use an external `https://` image URL, attach a Render Disk (paid), or move uploads to
+> a bucket. Everything else, including all data, lives in Atlas and persists.
 
 ## 13. Troubleshooting
 

@@ -1,0 +1,41 @@
+# Render Blueprint for the Campus Lost & Found Portal
+# ------------------------------------------------------------------
+# Render reads this file automatically when you choose
+#   New +  ->  Blueprint  ->  connect this repository
+# and creates the web service with the settings below, so nothing has
+# to be configured by hand except the database connection string.
+#
+# Docs: https://render.com/docs/blueprint-spec
+# ------------------------------------------------------------------
+
+services:
+  - type: web
+    name: campus-lost-found
+    runtime: node
+    plan: free
+    region: singapore # closest Render region to India; also: oregon, ohio, virginia, frankfurt
+    branch: main
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      # Set by Render automatically
+      - key: NODE_ENV
+        value: production
+
+      # Render generates a strong random value - never reuse the .env.example one
+      - key: JWT_SECRET
+        generateValue: true
+
+      # Prompted in the dashboard when the blueprint is created.
+      # Paste your MongoDB Atlas connection string here, e.g.
+      # mongodb+srv://user:pass@cluster0.xxxxx.mongodb.net/campus_lost_found
+      - key: MONGO_URI
+        sync: false
+
+      - key: JWT_EXPIRES_IN
+        value: 7d
+
+      - key: UPLOAD_MAX_MB
+        value: "2"

@@ -59,6 +59,16 @@ if (env.CORS_ORIGIN.length > 0) {
 }
 
 /* ------------------------------------------------------------------ */
+/* 1b. Behind a reverse proxy (Render, Railway, Heroku, nginx)          */
+/* ------------------------------------------------------------------ */
+// These platforms terminate TLS and forward the real client IP in
+// X-Forwarded-For. Without this, express-rate-limit refuses to run and
+// req.ip is the proxy's address for every visitor.
+if (env.isProd) {
+  app.set('trust proxy', 1);
+}
+
+/* ------------------------------------------------------------------ */
 /* 2. Request logging                                                  */
 /* ------------------------------------------------------------------ */
 app.use(morgan(env.isProd ? 'combined' : 'dev'));
