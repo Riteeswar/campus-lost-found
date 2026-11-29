@@ -33,10 +33,10 @@ Built for **Web Technology and Internet Programming — Individual Project**
 
 | # | Requirement (from the specification) | Where it is implemented |
 |---|---|---|
-| 1 | Home page with recent items, quick search, filters | `public/index.html`, `public/js/home.js` |
+| 1 | Home page with recent items, quick search, filters | `public/index.html` + `public/js/home.js` (landing), `public/browse.html` + `public/js/browse.js` (search, filters, pagination) |
 | 2 | Registration, login, logout, protected access | `src/controllers/authController.js`, `src/middleware/auth.js`, `public/login.html`, `public/register.html` |
 | 3 | Report form: name, category, description, location, date, type, optional image | `public/report.html`, `public/js/report.js`, `src/middleware/upload.js` |
-| 4 | Search by keyword + filter by category, location, listing type, date sorting | `src/controllers/itemController.js` (`buildItemFilter`, `buildSort`), `public/index.html` |
+| 4 | Search by keyword + filter by category, location, listing type, date sorting | `src/controllers/itemController.js` (`buildItemFilter`, `buildSort`), `public/browse.html`, `public/js/browse.js` |
 | 5 | Claim management: submit, review, approve, reject, status updates | `src/controllers/claimController.js`, `public/js/item.js` |
 | 6 | User dashboard: my listings, my claims, claims received | `public/dashboard.html`, `public/js/dashboard.js` |
 | 7 | Admin dashboard: manage listings and claims, statistics | `public/admin.html`, `public/js/admin.js`, `src/controllers/adminController.js` |
@@ -109,7 +109,8 @@ campus-lost-found/
 │   └── seed.js                     # demo users, 14 items, 4 claims
 │
 ├── public/                         # the frontend (served statically by Express)
-│   ├── index.html                  # home / browse / search
+│   ├── index.html                  # landing page: hero, counters, categories, recent items
+│   ├── browse.html                 # search + filters + pagination over all reports
 │   ├── login.html
 │   ├── register.html
 │   ├── report.html                 # create + edit report (with duplicate alert)
@@ -123,7 +124,8 @@ campus-lost-found/
 │   │   ├── ui.js                   # DOM helpers, badges, toasts
 │   │   ├── auth.js                 # session helpers + shared header
 │   │   ├── auth-page.js            # login + register forms
-│   │   ├── home.js                 # search / filter / pagination
+│   │   ├── home.js                 # landing page: counters, category tiles, recent items
+│   │   ├── browse.js               # search / filter / sort / pagination
 │   │   ├── report.js               # create / edit + duplicate alert
 │   │   ├── item.js                 # detail page + claim flow
 │   │   ├── dashboard.js            # student dashboard
@@ -237,7 +239,7 @@ Authenticated routes need the header `Authorization: Bearer <token>`.
 | Method | Endpoint | Access | Success | Notes |
 |---|---|---|---|---|
 | GET | `/items` | Public | `200` | Filters: `q`, `category`, `location`, `type`, `status`, `sort`, `page`, `limit` |
-| GET | `/items/meta` | Public | `200` | Categories, locations (with counts) for the dropdowns |
+| GET | `/items/meta` | Public | `200` | Categories, locations and `counts` (byType, byStatus, byCategory) for the filters and tiles |
 | GET | `/items/stats/summary` | Public | `200` | Totals for the home page banner |
 | GET | `/items/duplicates` | Public | `200` | **Custom feature** – similar recent items |
 | GET | `/items/mine` | Private | `200` | My reports |

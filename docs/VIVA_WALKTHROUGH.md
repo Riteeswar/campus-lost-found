@@ -39,7 +39,7 @@ MongoDB (Mongoose model src/models/Item.js)
 res.status(200).json({ success, count, pagination, data })
   │
   ▼
-public/js/home.js → renderItems() → DOM nodes built with el() and textContent
+public/js/browse.js → renderItems() → DOM nodes built with el() and textContent
 ```
 
 If any layer throws, `asyncHandler` forwards the error to
@@ -52,7 +52,7 @@ If any layer throws, `asyncHandler` forwards the error to
 
 | Brief requirement | Exact place to open |
 |---|---|
-| Home page with recent items + search | `public/index.html`, `public/js/home.js` (`loadItems`, `renderItems`) |
+| Home page with recent items + search | `public/index.html` + `public/js/home.js` (counters, category tiles, recent items); full search on `public/browse.html` + `public/js/browse.js` (`loadItems`, `renderItems`) |
 | Registration | `POST /api/auth/register` → `src/controllers/authController.js: register` |
 | Login | `POST /api/auth/login` → `authController.login` (`comparePassword`) |
 | Logout | `POST /api/auth/logout` + `public/js/auth.js: logout` (clears localStorage) |

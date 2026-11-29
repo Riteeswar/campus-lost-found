@@ -134,13 +134,14 @@ const listItems = asyncHandler(async (req, res) => {
  * locations that actually exist in the database, with item counts.
  */
 const getItemMeta = asyncHandler(async (req, res) => {
-  const [locations, byType, byStatus] = await Promise.all([
+  const [locations, byType, byStatus, byCategory] = await Promise.all([
     Item.aggregate([
       { $group: { _id: '$location', count: { $sum: 1 } } },
       { $sort: { count: -1, _id: 1 } },
     ]),
     Item.aggregate([{ $group: { _id: '$type', count: { $sum: 1 } } }]),
     Item.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]),
+    Item.aggregate([{ $group: { _id: '$category', count: { $sum: 1 } } }]),
   ]);
 
   const toMap = (rows) =>
@@ -152,7 +153,7 @@ const getItemMeta = asyncHandler(async (req, res) => {
       categories: CATEGORIES,
       statuses: STATUSES,
       locations: locations.map((l) => ({ name: l._id, count: l.count })),
-      counts: { byType: toMap(byType), byStatus: toMap(byStatus) },
+      counts: { byType: toMap(byType), byStatus: toMap(byStatus), byCategory: toMap(byCategory) },
     },
   });
 });

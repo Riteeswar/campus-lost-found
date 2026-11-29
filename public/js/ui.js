@@ -139,3 +139,37 @@ export async function withBusy(button, busyLabel, task) {
 export function confirmAction(message) {
   return window.confirm(message);
 }
+
+/**
+ * Build one item card. Shared by the home page and the browse page so the
+ * two can never drift apart visually.
+ * @param {object} item - an Item document from the API
+ */
+export function itemCard(item) {
+  const owner = item.reportedBy?.name || 'Unknown reporter';
+  const initials = (item.category || 'Other').split(' ')[0].slice(0, 2).toUpperCase();
+
+  const media = el('div', { className: 'item-card__media' }, [
+    item.imageUrl
+      ? el('img', { src: item.imageUrl, alt: item.title, loading: 'lazy' })
+      : el('span', { className: 'item-card__placeholder', text: initials }),
+    el('div', { className: 'item-card__tags' }, [
+      badge(item.type, item.type),
+      item.status !== 'Open' ? badge(item.status, item.status) : null,
+    ]),
+  ]);
+
+  const body = el('div', { className: 'item-card__body' }, [
+    el('h3', { className: 'item-card__title' }, [
+      el('a', { href: `/item.html?id=${item._id}`, text: item.title }),
+    ]),
+    el('p', { className: 'item-card__desc', text: item.description }),
+    el('div', { className: 'item-card__meta' }, [
+      el('span', { text: item.location }),
+      el('span', { text: formatDate(item.date) }),
+      el('span', { text: owner.split(' ')[0] }),
+    ]),
+  ]);
+
+  return el('article', { className: 'item-card' }, [media, body]);
+}

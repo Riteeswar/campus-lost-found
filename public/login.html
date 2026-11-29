@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Log in | Campus Lost &amp; Found</title>
+  <title>Login | Campus Lost &amp; Found</title>
   <link rel="stylesheet" href="/css/styles.css" />
 </head>
 <body>
@@ -14,47 +14,56 @@
       <section class="form-card auth-card">
         <div class="auth-card__head">
           <h1>Welcome back</h1>
-          <p>Log in to report items and track your claims.</p>
+          <p>Log in to report items and follow up on your claims.</p>
         </div>
 
-        <form id="login-form" novalidate>
-          <div class="stack">
-            <div class="field">
-              <label for="email">Email address</label>
-              <input type="email" id="email" name="email" autocomplete="email" required
-                     placeholder="you@saiuniversity.edu.in" />
-              <span class="field__error" data-error-for="email"></span>
+        <div class="auth-card__body">
+          <form id="login-form" novalidate>
+            <div class="stack">
+              <div class="field">
+                <label for="email">Email address</label>
+                <input type="email" id="email" name="email" autocomplete="email" required
+                       placeholder="you@saiuniversity.edu.in" />
+                <span class="field__error" data-error-for="email"></span>
+              </div>
+
+              <div class="field">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" autocomplete="current-password"
+                       required minlength="6" placeholder="Your password" />
+                <span class="field__error" data-error-for="password"></span>
+              </div>
+
+              <div id="form-alert" role="alert"></div>
+
+              <button class="btn btn--primary btn--block" type="submit" id="submit-btn">Login</button>
             </div>
+          </form>
 
-            <div class="field">
-              <label for="password">Password</label>
-              <input type="password" id="password" name="password" autocomplete="current-password"
-                     required minlength="6" placeholder="Your password" />
-              <span class="field__error" data-error-for="password"></span>
-            </div>
+          <p class="auth-footer">
+            New here? <a href="/register.html">Create an account</a>
+          </p>
 
-            <div id="form-alert" role="alert"></div>
-
-            <button class="btn btn--primary btn--block" type="submit" id="submit-btn">Log in</button>
-          </div>
-        </form>
-
-        <p class="auth-footer">
-          New here? <a href="/register.html">Create an account</a>
-        </p>
-
-        <div class="alert alert--info" style="margin-top: 1.25rem">
-          <div>
-            <div class="alert__title">Demo accounts (after running <code>npm run seed</code>)</div>
-            <div class="small">
-              Student: riteeswar.c-29@scds.saiuniversity.edu.in / Student@123<br />
-              Admin: admin@saiuniversity.edu.in / Admin@123
+          <div class="alert alert--info" style="margin-top: 1.15rem">
+            <div>
+              <div class="alert__title">Demo accounts (after <code>npm run seed</code>)</div>
+              <div class="small">
+                Student: riteeswar.c-29@scds.saiuniversity.edu.in / Student@123<br />
+                Admin: admin@saiuniversity.edu.in / Admin@123
+              </div>
             </div>
           </div>
         </div>
       </section>
     </div>
   </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span><strong>Sai University</strong> · Campus Lost &amp; Found</span>
+      <span>Built with Node.js, Express, MongoDB and vanilla JavaScript</span>
+    </div>
+  </footer>
 
   <script type="module" src="/js/auth-page.js"></script>
 </body>

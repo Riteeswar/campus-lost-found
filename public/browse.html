@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Search and filter every lost and found report at Sai University." />
+  <title>Browse items | Campus Lost &amp; Found</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="site-header" id="site-header"></header>
+
+  <main class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Browse</span>
+          <h2>All lost &amp; found reports</h2>
+          <p class="muted small" style="margin: 0.35rem 0 0">
+            Search by keyword, then narrow down by category, campus location and status.
+          </p>
+        </div>
+        <a class="btn btn--primary" href="/report.html">+ Report an item</a>
+      </div>
+
+      <form class="filters" id="filter-form" aria-label="Filter listings">
+        <div class="field field--search">
+          <label for="search-input">Keyword</label>
+          <input
+            type="search"
+            id="search-input"
+            name="q"
+            placeholder="Name, description or location"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="field field--chips">
+          <label for="filter-type">Listing type</label>
+          <div class="chip-group" id="type-chips" role="group" aria-label="Listing type">
+            <button type="button" class="chip is-active" data-type="all">All</button>
+            <button type="button" class="chip" data-type="Lost">Lost</button>
+            <button type="button" class="chip" data-type="Found">Found</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="filter-category">Category</label>
+          <select id="filter-category" name="category">
+            <option value="all">All categories</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="filter-location">Campus location</label>
+          <select id="filter-location" name="location">
+            <option value="all">All locations</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="filter-status">Status</label>
+          <select id="filter-status" name="status">
+            <option value="all">Any status</option>
+            <option value="Open">Open</option>
+            <option value="Claimed">Claimed</option>
+            <option value="Resolved">Resolved</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="filter-sort">Sort by</label>
+          <select id="filter-sort" name="sort">
+            <option value="newest">Newest reported</option>
+            <option value="oldest">Oldest reported</option>
+            <option value="event_newest">Incident date (new → old)</option>
+            <option value="event_oldest">Incident date (old → new)</option>
+          </select>
+        </div>
+
+        <div class="field field--reset">
+          <label class="sr-only">Reset filters</label>
+          <button class="btn btn--ghost" type="reset" id="reset-filters">Clear filters</button>
+        </div>
+      </form>
+
+      <div class="results-head">
+        <h2 id="results-title">Recently reported</h2>
+        <p class="muted small" id="results-count" aria-live="polite"></p>
+      </div>
+
+      <div class="grid" id="items-grid"></div>
+      <nav class="pagination" id="pagination" aria-label="Result pages"></nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span><strong>Sai University</strong> · Campus Lost &amp; Found</span>
+      <span>Built with Node.js, Express, MongoDB and vanilla JavaScript</span>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/browse.js"></script>
+</body>
+</html>

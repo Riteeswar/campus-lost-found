@@ -18,7 +18,12 @@ import { mountHeader, requireAuth, currentUser } from './auth.js';
 import { el, badge, formatDate, toast, confirmAction } from './ui.js';
 
 const user = requireAuth();
-mountHeader('report');
+
+// The header has two entry points (/report.html?type=Lost and ?type=Found),
+// so the active nav link depends on which one the student used.
+const requestedType = new URLSearchParams(window.location.search).get('type');
+const initialType = requestedType === 'Found' ? 'Found' : 'Lost';
+mountHeader(initialType === 'Found' ? 'report-found' : 'report-lost');
 
 const form = document.getElementById('report-form');
 const dom = {
@@ -181,6 +186,12 @@ dom.typeChips.addEventListener('click', (event) => {
   dom.typeInput.value = chip.dataset.type;
   scheduleDuplicateCheck();
 });
+
+// Pre-select Lost or Found from ?type= (used by the two nav links)
+dom.typeInput.value = initialType;
+dom.typeChips.querySelectorAll('.chip').forEach((chip) =>
+  chip.classList.toggle('is-active', chip.dataset.type === initialType)
+);
 
 dom.description.addEventListener('input', () => {
   dom.descCount.textContent = String(dom.description.value.length);

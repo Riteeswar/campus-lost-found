@@ -13,7 +13,7 @@ import { itemsApi, claimsApi } from './api.js';
 import { mountHeader, currentUser, isLoggedIn } from './auth.js';
 import { el, badge, formatDate, timeAgo, toast, confirmAction, emptyState } from './ui.js';
 
-mountHeader('home');
+mountHeader('browse');
 
 const itemId = new URLSearchParams(window.location.search).get('id');
 const root = document.getElementById('item-root');
