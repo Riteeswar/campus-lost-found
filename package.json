@@ -9,7 +9,8 @@
     "dev": "node --watch server.js",
     "seed": "node seed/seed.js",
     "seed:fresh": "node seed/seed.js --fresh",
-    "check:db": "node scripts/check-db.js"
+    "check:db": "node scripts/check-db.js",
+    "test:api": "newman run postman/Campus_Lost_Found.postman_collection.json --env-var baseUrl=http://localhost:5000 --reporters cli,htmlextra --reporter-htmlextra-export postman/api-test-report.html --reporter-htmlextra-title \"Campus Lost & Found - API test report\" --reporter-htmlextra-skipHeaders Authorization"
   },
   "engines": {
     "node": ">=18"
@@ -34,5 +35,9 @@
     "mongoose": "^8.7.0",
     "morgan": "^1.10.0",
     "multer": "^1.4.5-lts.1"
+  },
+  "devDependencies": {
+    "newman": "^6.2.3",
+    "newman-reporter-htmlextra": "^1.23.1"
   }
 }

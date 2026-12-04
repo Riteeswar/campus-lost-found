@@ -1,64 +1,138 @@
-# API test cases (Postman)
+# API testing with Postman
 
-The brief asks for at least **eight** API test cases covering successful requests, invalid
-input, item retrieval and updates, claim submission and unauthorized access. This table has
-fourteen, all of which exist as ready-made requests in
-`postman/Campus_Lost_Found.postman_collection.json`.
+The brief asks for at least **eight** API test cases covering successful requests, invalid input,
+item retrieval and updates, claim submission and unauthorized access. The collection in
+`postman/Campus_Lost_Found.postman_collection.json` has **41 requests with 92 assertions**, all of
+which run in order without manual setup.
 
-Run `npm run seed` first so the demo items and accounts exist.
+---
 
-| # | Case | Method & endpoint | Input | Expected | What it proves |
-|---|---|---|---|---|---|
-| 1 | Health check | `GET /api/health` | – | `200` `{ success: true }` | Server and routing are alive |
-| 2 | Register success | `POST /api/auth/register` | valid name, email, password | `201` + `token` + `user` | Registration, bcrypt hashing |
-| 3 | Register invalid input | `POST /api/auth/register` | `name: "A"`, `email: "not-an-email"`, `password: "123"` | `400` + `errors[]` | Server-side validation |
-| 4 | Duplicate email | `POST /api/auth/register` | an email that already exists | `400` "already exists" | Unique index handling |
-| 5 | Login success (student) | `POST /api/auth/login` | seed student credentials | `200` + `token` | Password verification, token signing |
-| 6 | Login wrong password | `POST /api/auth/login` | correct email, wrong password | `401` "Invalid email or password." | Auth failure, no user enumeration |
-| 7 | Current user | `GET /api/auth/me` | `Bearer <token>` | `200`, no `password` field | Token middleware, field projection |
-| 8 | List with filters + date sort | `GET /api/items?type=Found&category=Electronics&location=Lab&sort=event_newest` | query params | `200` + `pagination` | Dynamic retrieval, filtering, sorting |
-| 9 | Keyword search | `GET /api/items?q=laptop` | query param | `200` with matching items | Regex search across name/description/location |
-| 10 | Invalid filter value | `GET /api/items?category=Spaceships` | bad category | `400` | Whitelist validation on filters |
-| 11 | Create item | `POST /api/items` | valid JSON or multipart | `201` + `possibleDuplicates[]` | CRUD create, duplicate alert |
-| 12 | Create item without token | `POST /api/items` | valid body, no header | `401` | Route protection |
-| 13 | Create item invalid body | `POST /api/items` | short title, future date, bad type | `400` + field errors | Item validation rules |
-| 14 | Get item by id | `GET /api/items/:id` | real id | `200` `{ item, claims, canManage }` | Retrieval + ownership flag |
-| 15 | Malformed id | `GET /api/items/not-a-real-id` | – | `400` "Invalid item id" | ObjectId validation before DB access |
-| 16 | Missing item | `GET /api/items/650000000000000000000000` | valid but absent id | `404` | Not-found handling |
-| 17 | Update own item | `PUT /api/items/:id` | owner token, new title | `200` | CRUD update, ownership check |
-| 18 | Update someone else's item | `PUT /api/items/:id` | other user's token | `403` | Authorization (not just authentication) |
-| 19 | Submit claim | `POST /api/items/:id/claims` | `{ message, contact }` | `201` | Claim flow |
-| 20 | Claim without token | `POST /api/items/:id/claims` | no header | `401` | Protection on nested route |
-| 21 | Claim own item | `POST /api/items/:id/claims` | owner's token | `400` | Business rule enforcement |
-| 22 | Approve claim | `PATCH /api/claims/:id` | `{ status: "Approved" }` | `200`, item becomes `Claimed` | Claim state machine |
-| 23 | Duplicate check (custom) | `GET /api/items/duplicates?...` | title/category/location/type | `200` + scored matches | Custom feature |
-| 24 | Admin statistics | `GET /api/admin/stats` | admin token | `200` + counts | Role-protected reporting |
-| 25 | Admin route as student | `GET /api/admin/stats` | student token | `403` | Role-based access control |
-| 26 | Admin changes item status | `PATCH /api/admin/items/:id/status` | `{ status: "Resolved" }` | `200` | Moderation |
-| 27 | Delete own item | `DELETE /api/items/:id` | owner token | `200` | CRUD delete + cascade of claims |
-| 28 | Unknown route | `GET /api/does-not-exist` | – | `404` JSON | Central 404 handler returns JSON |
+## 1. Run it in two ways
 
-## Evidence checklist for the submission
+### A. Postman desktop app (what the submission asks for)
 
-Take these screenshots:
+1. `npm start` — server on <http://localhost:5000>
+2. `npm run seed` — creates the demo users, 14 items and 4 claims
+3. Postman → **Import** → `postman/Campus_Lost_Found.postman_collection.json`
+4. Select the collection → **Run** → **Run Campus Lost & Found Portal API**
+5. Every request should show green. Screenshot the summary.
 
-1. Collection Runner summary showing all requests passing.
-2. `POST /api/auth/login` → `200` with the token visible.
-3. `POST /api/items` → `201` (with `possibleDuplicates` in the response body).
-4. `POST /api/items` with no header → `401`.
-5. `GET /api/admin/stats` with a student token → `403`.
-6. `PATCH /api/claims/:id` → `200` and the item then showing `Claimed`.
-7. Browser: home page, item detail with a claim, student dashboard, admin dashboard.
+### B. Terminal, one command (produces a shareable HTML report)
 
-## Testing the browser flows by hand
+```bash
+npm install          # installs newman + htmlextra (dev dependencies)
+npm start            # in one terminal
+npm run test:api     # in another
+```
+
+That runs all 41 requests and writes **`postman/api-test-report.html`** — open it in a browser,
+it lists every request, its status, timing and each assertion. It is a clean, printable evidence
+artifact for the report.
+
+Against the deployed site instead of localhost:
+
+```bash
+npx newman run postman/Campus_Lost_Found.postman_collection.json \
+  --env-var baseUrl=https://campus-lost-found-5won.onrender.com \
+  --reporters cli,htmlextra \
+  --reporter-htmlextra-export postman/api-test-report.html
+```
+
+> If the free Render instance was asleep, the first request can take 30–60 seconds. Warm it up by
+> opening the site in a browser first.
+
+---
+
+## 2. What the run covers
+
+Requests 04–06 log in three different users and save their tokens, so everything after them is
+already authenticated. Request 21 has the **second** student create an item, which gives requests
+22–31 a real item owned by someone else to test the ownership and claim rules against.
+
+| # | Request | Expected | Proves |
+|---|---|---|---|
+| 01 | Health check | 200 | Server reachable |
+| 02 | Register new student | 201 | Registration, bcrypt hashing, no password in response |
+| 03 | Register with invalid input | 400 | Server-side validation with field errors |
+| 04 | Login (student) | 200 | Password verification, token issued |
+| 05 | Login (second student) | 200 | Second account for ownership tests |
+| 06 | Login (admin) | 200 | Role returned in the payload |
+| 07 | Login with wrong password | 401 | Auth failure, no user enumeration |
+| 08 | Get current user | 200 | Token middleware, password projected out |
+| 09 | No token at all | 401 | Route protection |
+| 10 | List items: type + category + building + date sort | 200 | Dynamic retrieval, filtering, sorting |
+| 11 | Keyword search `q=laptop` | 200 | Regex search across name/description/location |
+| 12 | Invalid category filter | 400 | Whitelist validation on filters |
+| 13 | Items metadata | 200 | Dropdown data and per-category counts |
+| 14 | Create item | 201 | CRUD create + `possibleDuplicates` |
+| 15 | Create item without token | 401 | Unauthorized write blocked |
+| 16 | Create item with invalid body | 400 | Six field-level errors in one response |
+| 17 | Get item by id | 200 | Retrieval, `canManage`, claims for the owner |
+| 18 | Malformed id | 400 | ObjectId validated before any DB call |
+| 19 | Missing item | 404 | Not-found handling |
+| 20 | Update own item | 200 | CRUD update by the owner |
+| 21 | Second student creates an item | 201 | Item owned by another user |
+| 22 | Update someone else's item | 403 | **Authorization**, not just authentication |
+| 23 | Submit a claim | 201 | Claim flow with proof text |
+| 24 | Claim without token | 401 | Nested route protection |
+| 25 | Claim your own item | 400 | Business rule |
+| 26 | Duplicate claim | 400 | Unique `{item, claimant}` index |
+| 27 | My claims | 200 | Claimant's own view |
+| 28 | Claims received | 200 | Owner's view |
+| 29 | Another user reads claims | 403 | Claims are private to owner/admin |
+| 30 | Approve the claim (admin) | 200 | Approve/reject flow |
+| 31 | Item is now `Claimed` | 200 | Decision propagates to item status |
+| 32 | Re-review a decided claim | 400 | Claim state machine |
+| 33 | Duplicate check | 200 | **Custom feature** |
+| 34 | Admin statistics | 200 | Dashboard counters |
+| 35 | Admin route as a student | 403 | Role-based access control |
+| 36 | Admin lists all items | 200 | Moderation view |
+| 37 | Admin changes item status | 200 | Status management |
+| 38 | Admin lists all claims | 200 | Claim queue |
+| 39 | Delete own item | 200 | CRUD delete + cascade |
+| 40 | Deleted item is gone | 404 | Delete really happened |
+| 41 | Unknown route | 404 | Central JSON 404 handler |
+
+---
+
+## 3. Screenshots to take for the submission
+
+The brief needs evidence of success cases, invalid input, CRUD, the claim flow and
+unauthorized/forbidden access. These eight requests cover all of it — in Postman, open the
+request, send it, and screenshot the response panel with the status code visible:
+
+1. **02** — `201 Created` with a token (success)
+2. **03** — `400` with the `errors` array (invalid input)
+3. **14** — `201` on create, showing `possibleDuplicates` (CRUD create + custom feature)
+4. **17** — `200` item detail with `canManage: true` (retrieval)
+5. **22** — `403` "You can only edit your own reports" (forbidden)
+6. **23** — `201` claim submitted (claim flow)
+7. **30** — `200` claim approved (review flow)
+8. **35** — `403` "Admin access required" (role protection)
+
+Plus two collection-level shots:
+
+9. The **Collection Runner summary** (41 requests, 0 failures).
+10. `postman/api-test-report.html` open in a browser (the HTML report).
+
+## 4. Manual browser checks (worth one screenshot each)
 
 | Flow | Steps | Expected |
 |---|---|---|
-| Register → report → view | Sign up, click "Report an item", fill the form, submit | Redirected to the new item page, item appears on the home page |
-| Duplicate alert | Report a second laptop in Electronics at the Central Library | Amber "similar listings" panel appears before submitting, and a toast after |
-| Claim flow | Log in as `ananya.sharma@…`, open a Found item owned by someone else, submit a claim | Claim appears as Pending on the owner's dashboard |
-| Approve | Log in as the item owner, dashboard → Claims received → Approve | Claim becomes Approved, item becomes Claimed, other pending claims auto-rejected |
-| Ownership guard | Try to open `/report.html?id=<someone else's item>` | Toast "You can only edit your own reports" and redirect to the dashboard |
-| Admin guard | Log in as a student and open `/admin.html` | Redirected to the student dashboard |
-| Search / filter / sort | Type "keys", pick a category, switch sort to "Incident date (new → old)" | Result count and cards update without a page reload |
-| Logout | Click Log out, then open `/dashboard.html` | Redirected to the login page |
+| Duplicate alert | Report a second laptop in *Electronics* at the *Central Library* | Amber "similar listings" panel appears before submitting, and a toast after |
+| Claim → approve | Claim a Found item as one student, approve it as the owner | Claim becomes Approved, item becomes Claimed, competing claims auto-rejected |
+| Ownership guard | Open `/report.html?id=<someone else's item>` | Toast "You can only edit your own reports" and redirect to the dashboard |
+| Admin guard | Log in as a student, open `/admin.html` | Redirected to the student dashboard |
+| Search / filter / sort | Type "keys", pick a category, switch sort to "Incident date (new → old)" | Cards update without a page reload, URL updates |
+
+---
+
+## 5. If a request fails
+
+| Symptom | Cause |
+|---|---|
+| `04/05/06` return 401 | `npm run seed` was never run, or the demo passwords were changed — update the collection variables |
+| `14` returns 401 | Token variables are empty because an earlier login failed; run the collection from the top, not from request 14 |
+| `23` returns 400 "already submitted" | The collection was run twice against the same database — the item from run 1 still has your claim. Use `npm run seed:fresh` and run again, or point at a fresh database |
+| `31` shows `Open` instead of `Claimed` | Request 30 was skipped or failed, so no claim was approved |
+| Everything times out on the deployed URL | Free Render instance asleep — open the site in a browser first |

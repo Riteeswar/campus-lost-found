@@ -42,7 +42,7 @@ Built for **Web Technology and Internet Programming — Individual Project**
 | 7 | Admin dashboard: manage listings and claims, statistics | `public/admin.html`, `public/js/admin.js`, `src/controllers/adminController.js` |
 | 8 | Custom feature: date sorting + campus-building filter + duplicate alert | `src/utils/duplicates.js`, `GET /api/items/duplicates`, `public/js/report.js` |
 | 9 | 10+ sample records + demo admin/student users | `seed/seed.js` (14 items, 4 users, 4 claims) |
-| 10 | 8+ API test cases documented | `postman/Campus_Lost_Found.postman_collection.json` (28 requests), `docs/API_TESTING.md` |
+| 10 | 8+ API test cases documented | `postman/Campus_Lost_Found.postman_collection.json` (41 requests, 92 assertions), `docs/API_TESTING.md` |
 
 Everything is server-rendered-free: the frontend is plain HTML/CSS/ES modules that talk to a
 REST API. There is no framework, no build step, and no bundler — `npm start` is the whole toolchain.
@@ -184,6 +184,7 @@ check is <http://localhost:5000/api/health>.
 | `npm run seed` | Insert demo users, items and claims (idempotent) |
 | `npm run seed:fresh` | Delete all items and claims first, then seed |
 | `npm run check:db` | Diagnose the MongoDB layer: connection, write/read, indexes, aggregations, seeded data |
+| `npm run test:api` | Run all 41 Postman requests with Newman and write `postman/api-test-report.html` |
 
 ---
 
@@ -397,10 +398,16 @@ acceptable custom features in the brief; this project implements the trio togeth
 ## 11. Testing with Postman
 
 1. Import `postman/Campus_Lost_Found.postman_collection.json`.
-2. Run the requests in order. `04 - Login (student)` and `05 - Login (admin)` save the tokens
-   into collection variables, so every later request is already authenticated.
-3. `Runner → Run collection` executes all 28 requests and prints a pass/fail summary you can
+2. Run the requests in order. `04`, `05` and `06` log in the two students and the admin, saving
+   their tokens into collection variables, so every later request is already authenticated.
+3. `Runner → Run collection` executes all 41 requests and prints a pass/fail summary you can
    screenshot for the submission.
+
+From a terminal, with an HTML report written to `postman/api-test-report.html`:
+
+```bash
+npm run test:api
+```
 
 The table of the required test cases (success, invalid input, CRUD, claim flow,
 unauthorized/forbidden) is in [`docs/API_TESTING.md`](docs/API_TESTING.md).

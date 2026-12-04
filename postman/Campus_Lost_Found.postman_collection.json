@@ -1,8 +1,8 @@
 {
   "info": {
-    "_postman_id": "c1f0a1b2-9d34-4a55-9a3e-campuslf0001",
+    "_postman_id": "c1f0a1b2-9d34-4a55-9a3e-campuslf0002",
     "name": "Campus Lost & Found Portal API",
-    "description": "Complete Postman collection for the Campus Lost and Found Portal (Sai University, Web Technology and Internet Programming).\n\nHOW TO USE\n1. Run the server: npm start\n2. Run the seed script: npm run seed\n3. Import this file into Postman\n4. Check the collection variables: baseUrl (default http://localhost:5000)\n5. Run requests top to bottom - 'Login (student)' and 'Login (admin)' save the token automatically.\n\nEvery request has a test script that asserts the status code, so 'Run collection' gives a pass/fail report you can screenshot as evidence.",
+    "description": "Complete Postman collection for the Campus Lost and Found Portal (Sai University, Web Technology and Internet Programming).\n\nHOW TO RUN\n1. npm start (server running on http://localhost:5000)\n2. npm run seed (creates the demo users, 14 items and 4 claims)\n3. Import this file into Postman\n4. Runner -> Run collection: all 41 requests pass in order.\n\nOr from a terminal, which also writes an HTML report:\n  npm run test:api\n\nRequests 04-06 save the tokens into collection variables, so everything after them is already authenticated. Request 21 creates an item owned by the second student so the ownership and claim rules (22-31) can be tested for real.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -11,7 +11,43 @@
       "value": "http://localhost:5000"
     },
     {
+      "key": "studentEmail",
+      "value": "riteeswar.c-29@scds.saiuniversity.edu.in"
+    },
+    {
+      "key": "studentPassword",
+      "value": "Student@123"
+    },
+    {
+      "key": "ananyaEmail",
+      "value": "ananya.sharma@saiuniversity.edu.in"
+    },
+    {
+      "key": "ananyaPassword",
+      "value": "Student@123"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@saiuniversity.edu.in"
+    },
+    {
+      "key": "adminPassword",
+      "value": "Admin@123"
+    },
+    {
       "key": "studentToken",
+      "value": ""
+    },
+    {
+      "key": "studentId",
+      "value": ""
+    },
+    {
+      "key": "ananyaToken",
+      "value": ""
+    },
+    {
+      "key": "ananyaId",
       "value": ""
     },
     {
@@ -23,24 +59,12 @@
       "value": ""
     },
     {
-      "key": "claimId",
+      "key": "otherItemId",
       "value": ""
     },
     {
-      "key": "studentEmail",
-      "value": "riteeswar.c-29@scds.saiuniversity.edu.in"
-    },
-    {
-      "key": "studentPassword",
-      "value": "Student@123"
-    },
-    {
-      "key": "adminEmail",
-      "value": "admin@saiuniversity.edu.in"
-    },
-    {
-      "key": "adminPassword",
-      "value": "Admin@123"
+      "key": "claimId",
+      "value": ""
     }
   ],
   "item": [
@@ -59,7 +83,7 @@
             "health"
           ]
         },
-        "description": "Confirms the server is up before testing anything else."
+        "description": "Confirms the server is reachable before anything else runs."
       },
       "event": [
         {
@@ -68,7 +92,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('200 OK', () => pm.response.to.have.status(200));",
-              "pm.test('reports running', () => pm.expect(pm.response.json().message).to.eql('API is running'));"
+              "pm.test('API is running', () => pm.expect(pm.response.json().message).to.eql('API is running'));"
             ]
           }
         }
@@ -84,10 +108,6 @@
             "value": "application/json"
           }
         ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"name\": \"Test Student\",\n  \"email\": \"test.student{{$timestamp}}@saiuniversity.edu.in\",\n  \"password\": \"Test@1234\",\n  \"phone\": \"9876543210\"\n}"
-        },
         "url": {
           "raw": "{{baseUrl}}/api/auth/register",
           "host": [
@@ -99,7 +119,11 @@
             "register"
           ]
         },
-        "description": "Success case for registration. Expect 201 and a token."
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Test Student\",\n  \"email\": \"test.student{{$timestamp}}@saiuniversity.edu.in\",\n  \"password\": \"Test@1234\",\n  \"phone\": \"9876543210\"\n}"
+        },
+        "description": "Success case for registration. Uses {{$timestamp}} so re-runs never hit the unique email index."
       },
       "event": [
         {
@@ -108,9 +132,10 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('201 Created', () => pm.response.to.have.status(201));",
-              "const body = pm.response.json();",
-              "pm.test('token returned', () => pm.expect(body.data.token).to.be.a('string'));",
-              "pm.test('role defaults to user', () => pm.expect(body.data.user.role).to.eql('user'));"
+              "const b = pm.response.json();",
+              "pm.test('token returned', () => pm.expect(b.data.token).to.be.a('string'));",
+              "pm.test('role defaults to user', () => pm.expect(b.data.user.role).to.eql('user'));",
+              "pm.test('password never returned', () => pm.expect(b.data.user).to.not.have.property('password'));"
             ]
           }
         }
@@ -126,10 +151,6 @@
             "value": "application/json"
           }
         ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"name\": \"A\",\n  \"email\": \"not-an-email\",\n  \"password\": \"123\"\n}"
-        },
         "url": {
           "raw": "{{baseUrl}}/api/auth/register",
           "host": [
@@ -141,7 +162,11 @@
             "register"
           ]
         },
-        "description": "Invalid input case - server side validation must reject it with 400 and field level errors."
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"A\",\n  \"email\": \"not-an-email\",\n  \"password\": \"123\"\n}"
+        },
+        "description": "Invalid input case: short name, malformed email, short password."
       },
       "event": [
         {
@@ -150,16 +175,16 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
-              "const body = pm.response.json();",
-              "pm.test('success flag is false', () => pm.expect(body.success).to.eql(false));",
-              "pm.test('field errors present', () => pm.expect(body.errors).to.be.an('array'));"
+              "const b = pm.response.json();",
+              "pm.test('success flag is false', () => pm.expect(b.success).to.eql(false));",
+              "pm.test('field level errors returned', () => pm.expect(b.errors).to.be.an('array'));"
             ]
           }
         }
       ]
     },
     {
-      "name": "04 - Login (student) -> saves token",
+      "name": "04 - Login as student -> saves token",
       "request": {
         "method": "POST",
         "header": [
@@ -168,10 +193,49 @@
             "value": "application/json"
           }
         ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
         "body": {
           "mode": "raw",
           "raw": "{\n  \"email\": \"{{studentEmail}}\",\n  \"password\": \"{{studentPassword}}\"\n}"
         },
+        "description": "Run `npm run seed` first. Saves studentToken and studentId for every later request."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const b = pm.response.json();",
+              "pm.collectionVariables.set('studentToken', b.data.token);",
+              "pm.collectionVariables.set('studentId', b.data.user.id);",
+              "pm.test('token stored in collection variables', () => pm.expect(b.data.token).to.be.a('string'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Login as second student (Ananya) -> saves token",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
         "url": {
           "raw": "{{baseUrl}}/api/auth/login",
           "host": [
@@ -183,7 +247,11 @@
             "login"
           ]
         },
-        "description": "Saves the student token into the collection variable studentToken."
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{ananyaEmail}}\",\n  \"password\": \"{{ananyaPassword}}\"\n}"
+        },
+        "description": "A second seeded student is needed to test the ownership rules: one user reports an item, the other tries to edit/claim it."
       },
       "event": [
         {
@@ -192,16 +260,17 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('200 OK', () => pm.response.to.have.status(200));",
-              "const body = pm.response.json();",
-              "pm.collectionVariables.set('studentToken', body.data.token);",
-              "pm.test('token saved', () => pm.expect(body.data.token).to.be.a('string'));"
+              "const b = pm.response.json();",
+              "pm.collectionVariables.set('ananyaToken', b.data.token);",
+              "pm.collectionVariables.set('ananyaId', b.data.user.id);",
+              "pm.test('second student token stored', () => pm.expect(b.data.token).to.be.a('string'));"
             ]
           }
         }
       ]
     },
     {
-      "name": "05 - Login (admin) -> saves token",
+      "name": "06 - Login as admin -> saves token",
       "request": {
         "method": "POST",
         "header": [
@@ -210,22 +279,22 @@
             "value": "application/json"
           }
         ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
         "body": {
           "mode": "raw",
           "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
         },
-        "url": {
-          "raw": "{{baseUrl}}/api/auth/login",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "auth",
-            "login"
-          ]
-        },
-        "description": "Saves the admin token into the collection variable adminToken."
+        "description": "Saves adminToken, used by the /api/admin requests and to approve the claim."
       },
       "event": [
         {
@@ -234,16 +303,16 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('200 OK', () => pm.response.to.have.status(200));",
-              "const body = pm.response.json();",
-              "pm.collectionVariables.set('adminToken', body.data.token);",
-              "pm.test('admin role', () => pm.expect(body.data.user.role).to.eql('admin'));"
+              "const b = pm.response.json();",
+              "pm.collectionVariables.set('adminToken', b.data.token);",
+              "pm.test('role is admin', () => pm.expect(b.data.user.role).to.eql('admin'));"
             ]
           }
         }
       ]
     },
     {
-      "name": "06 - Login with wrong password (401)",
+      "name": "07 - Login with wrong password (401)",
       "request": {
         "method": "POST",
         "header": [
@@ -252,10 +321,6 @@
             "value": "application/json"
           }
         ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"email\": \"{{studentEmail}}\",\n  \"password\": \"wrongpassword\"\n}"
-        },
         "url": {
           "raw": "{{baseUrl}}/api/auth/login",
           "host": [
@@ -267,7 +332,11 @@
             "login"
           ]
         },
-        "description": "Authentication failure case."
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{studentEmail}}\",\n  \"password\": \"wrongpassword\"\n}"
+        },
+        "description": "Authentication failure. The message is identical to an unknown email, so accounts cannot be enumerated."
       },
       "event": [
         {
@@ -275,14 +344,15 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"
+              "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));",
+              "pm.test('no user details leaked', () => pm.expect(pm.response.json()).to.not.have.property('data'));"
             ]
           }
         }
       ]
     },
     {
-      "name": "07 - Get current user (200)",
+      "name": "08 - Get current user (200)",
       "request": {
         "method": "GET",
         "header": [
@@ -302,7 +372,7 @@
             "me"
           ]
         },
-        "description": "Protected route - returns the logged-in user and never the password hash."
+        "description": "Protected route: proves the Bearer token is verified and the password field is projected out."
       },
       "event": [
         {
@@ -311,14 +381,47 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('200 OK', () => pm.response.to.have.status(200));",
-              "pm.test('no password field', () => pm.expect(pm.response.json().data.user).to.not.have.property('password'));"
+              "const b = pm.response.json();",
+              "pm.test('returns the logged-in user', () => pm.expect(b.data.user).to.have.property('email'));",
+              "pm.test('password hash is not exposed', () => pm.expect(b.data.user).to.not.have.property('password'));"
             ]
           }
         }
       ]
     },
     {
-      "name": "08 - List items with filters and date sorting",
+      "name": "09 - No token at all (401)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/me",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "me"
+          ]
+        },
+        "description": "Unauthorized access case on a protected route."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));",
+              "pm.test('message explains the header format', () => pm.expect(pm.response.json().message).to.include('Bearer'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - List items with filters and date sorting",
       "request": {
         "method": "GET",
         "header": [],
@@ -358,7 +461,7 @@
             }
           ]
         },
-        "description": "Combines the campus-building filter with date sorting and pagination."
+        "description": "Combines the listing-type filter, category filter, campus-building filter and date sorting."
       },
       "event": [
         {
@@ -367,16 +470,17 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('200 OK', () => pm.response.to.have.status(200));",
-              "const body = pm.response.json();",
-              "pm.test('array returned', () => pm.expect(body.data).to.be.an('array'));",
-              "pm.test('pagination present', () => pm.expect(body.pagination).to.have.property('total'));"
+              "const b = pm.response.json();",
+              "pm.test('returns an array', () => pm.expect(b.data).to.be.an('array'));",
+              "pm.test('pagination metadata present', () => pm.expect(b.pagination).to.have.property('total'));",
+              "pm.test('only Found items', () => b.data.forEach(i => pm.expect(i.type).to.eql('Found')));"
             ]
           }
         }
       ]
     },
     {
-      "name": "09 - Keyword search (q=)",
+      "name": "11 - Keyword search (q=laptop)",
       "request": {
         "method": "GET",
         "header": [],
@@ -396,7 +500,7 @@
             }
           ]
         },
-        "description": "Searches item name, description and location."
+        "description": "Searches item name, description and location with a case-insensitive regex."
       },
       "event": [
         {
@@ -404,14 +508,15 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('200 OK', () => pm.response.to.have.status(200));"
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('returns an array', () => pm.expect(pm.response.json().data).to.be.an('array'));"
             ]
           }
         }
       ]
     },
     {
-      "name": "10 - Invalid filter value (400)",
+      "name": "12 - Invalid filter value (400)",
       "request": {
         "method": "GET",
         "header": [],
@@ -431,7 +536,7 @@
             }
           ]
         },
-        "description": "Proves the filter whitelist rejects unknown categories."
+        "description": "The filter whitelist rejects unknown categories instead of silently returning everything."
       },
       "event": [
         {
@@ -439,14 +544,49 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('400 Bad Request', () => pm.response.to.have.status(400));"
+              "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
+              "pm.test('lists the allowed categories', () => pm.expect(pm.response.json().message).to.include('Invalid category'));"
             ]
           }
         }
       ]
     },
     {
-      "name": "11 - Create item (201) -> saves itemId",
+      "name": "13 - Items metadata for the filter dropdowns",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/items/meta",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "items",
+            "meta"
+          ]
+        },
+        "description": "Powers the home page category tiles and the browse page dropdowns."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const b = pm.response.json().data;",
+              "pm.test('categories listed', () => pm.expect(b.categories).to.be.an('array'));",
+              "pm.test('locations listed with counts', () => pm.expect(b.locations[0]).to.have.property('count'));",
+              "pm.test('per-category counts present', () => pm.expect(b.counts).to.have.property('byCategory'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 - Create item (201) -> saves itemId",
       "request": {
         "method": "POST",
         "header": [
@@ -459,10 +599,6 @@
             "value": "application/json"
           }
         ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"title\": \"Blue Nike Water Bottle\",\n  \"description\": \"Blue Nike 750ml bottle with a white cap and a small dent near the base. Left it in the canteen.\",\n  \"category\": \"Bags & Accessories\",\n  \"location\": \"Canteen / Food Court\",\n  \"date\": \"2026-11-20\",\n  \"type\": \"Lost\"\n}"
-        },
         "url": {
           "raw": "{{baseUrl}}/api/items",
           "host": [
@@ -473,7 +609,11 @@
             "items"
           ]
         },
-        "description": "Creates a report. The response also contains possibleDuplicates - the custom duplicate alert."
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Blue Nike Water Bottle\",\n  \"description\": \"Blue Nike 750ml bottle with a white cap, a dent near the base and a red sticker with initials R.C.\",\n  \"category\": \"Bags & Accessories\",\n  \"location\": \"Canteen / Food Court\",\n  \"date\": \"2026-11-20\",\n  \"type\": \"Lost\"\n}"
+        },
+        "description": "Creates a report. The response also carries possibleDuplicates - the custom duplicate alert."
       },
       "event": [
         {
@@ -482,17 +622,18 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('201 Created', () => pm.response.to.have.status(201));",
-              "const body = pm.response.json();",
-              "pm.collectionVariables.set('itemId', body.data._id);",
-              "pm.test('status defaults to Open', () => pm.expect(body.data.status).to.eql('Open'));",
-              "pm.test('duplicate hint present', () => pm.expect(body).to.have.property('possibleDuplicates'));"
+              "const b = pm.response.json();",
+              "pm.collectionVariables.set('itemId', b.data._id);",
+              "pm.test('status defaults to Open', () => pm.expect(b.data.status).to.eql('Open'));",
+              "pm.test('duplicate alert returned', () => pm.expect(b).to.have.property('possibleDuplicates'));",
+              "pm.test('reportedBy is the logged-in user', () => pm.expect(b.data.reportedBy._id).to.eql(pm.collectionVariables.get('studentId')));"
             ]
           }
         }
       ]
     },
     {
-      "name": "12 - Create item without token (401)",
+      "name": "15 - Create item without token (401)",
       "request": {
         "method": "POST",
         "header": [
@@ -501,10 +642,6 @@
             "value": "application/json"
           }
         ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"title\": \"Should not be created\",\n  \"description\": \"No token so this must fail\",\n  \"category\": \"Other\",\n  \"location\": \"Main Gate\",\n  \"date\": \"2026-11-20\",\n  \"type\": \"Lost\"\n}"
-        },
         "url": {
           "raw": "{{baseUrl}}/api/items",
           "host": [
@@ -515,7 +652,11 @@
             "items"
           ]
         },
-        "description": "Unauthorized access case."
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Should not be created\",\n  \"description\": \"No token, so this must be rejected\",\n  \"category\": \"Other\",\n  \"location\": \"Main Gate\",\n  \"date\": \"2026-11-20\",\n  \"type\": \"Lost\"\n}"
+        },
+        "description": "Unauthorized access case on the create endpoint."
       },
       "event": [
         {
@@ -530,7 +671,7 @@
       ]
     },
     {
-      "name": "13 - Create item with invalid body (400)",
+      "name": "16 - Create item with invalid body (400)",
       "request": {
         "method": "POST",
         "header": [
@@ -543,10 +684,6 @@
             "value": "application/json"
           }
         ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"title\": \"ab\",\n  \"description\": \"short\",\n  \"category\": \"Spaceships\",\n  \"location\": \"\",\n  \"date\": \"2999-01-01\",\n  \"type\": \"Maybe\"\n}"
-        },
         "url": {
           "raw": "{{baseUrl}}/api/items",
           "host": [
@@ -557,7 +694,11 @@
             "items"
           ]
         },
-        "description": "Validation case: short title, unknown category, empty location, future date, invalid type."
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"ab\",\n  \"description\": \"short\",\n  \"category\": \"Spaceships\",\n  \"location\": \"\",\n  \"date\": \"2999-01-01\",\n  \"type\": \"Maybe\"\n}"
+        },
+        "description": "Short title, unknown category, empty location, future date and invalid type, all rejected at once."
       },
       "event": [
         {
@@ -566,14 +707,15 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
-              "pm.test('errors array returned', () => pm.expect(pm.response.json().errors).to.be.an('array'));"
+              "const b = pm.response.json();",
+              "pm.test('every bad field is reported', () => pm.expect(b.errors.length).to.be.at.least(4));"
             ]
           }
         }
       ]
     },
     {
-      "name": "14 - Get item by id (200)",
+      "name": "17 - Get item by id (200)",
       "request": {
         "method": "GET",
         "header": [
@@ -593,7 +735,7 @@
             "{{itemId}}"
           ]
         },
-        "description": "Item retrieval. Because the caller owns this item, canManage is true and claims are included."
+        "description": "Item retrieval. Because the caller owns this item, canManage is true and its claims are included."
       },
       "event": [
         {
@@ -602,14 +744,17 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('200 OK', () => pm.response.to.have.status(200));",
-              "pm.test('canManage true for owner', () => pm.expect(pm.response.json().data.canManage).to.eql(true));"
+              "const b = pm.response.json().data;",
+              "pm.test('item returned', () => pm.expect(b.item).to.have.property('title'));",
+              "pm.test('owner can manage it', () => pm.expect(b.canManage).to.eql(true));",
+              "pm.test('claims list included for the owner', () => pm.expect(b.claims).to.be.an('array'));"
             ]
           }
         }
       ]
     },
     {
-      "name": "15 - Get item with invalid id (400)",
+      "name": "18 - Get item with malformed id (400)",
       "request": {
         "method": "GET",
         "header": [],
@@ -624,7 +769,7 @@
             "not-a-real-id"
           ]
         },
-        "description": "Malformed ObjectId is rejected before any database call."
+        "description": "The ObjectId format is validated before any database call."
       },
       "event": [
         {
@@ -639,7 +784,7 @@
       ]
     },
     {
-      "name": "16 - Get missing item (404)",
+      "name": "19 - Get missing item (404)",
       "request": {
         "method": "GET",
         "header": [],
@@ -654,7 +799,7 @@
             "650000000000000000000000"
           ]
         },
-        "description": "Valid ObjectId that does not exist -> 404."
+        "description": "A well-formed id that does not exist returns 404, not 500."
       },
       "event": [
         {
@@ -669,7 +814,7 @@
       ]
     },
     {
-      "name": "17 - Update own item (200)",
+      "name": "20 - Update own item (200)",
       "request": {
         "method": "PUT",
         "header": [
@@ -682,10 +827,6 @@
             "value": "application/json"
           }
         ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"title\": \"Blue Nike Water Bottle (updated)\",\n  \"description\": \"Updated: the bottle also has a red sticker with initials R.C. on the side.\",\n  \"category\": \"Bags & Accessories\",\n  \"location\": \"Canteen / Food Court\",\n  \"date\": \"2026-11-20\",\n  \"type\": \"Lost\"\n}"
-        },
         "url": {
           "raw": "{{baseUrl}}/api/items/{{itemId}}",
           "host": [
@@ -696,6 +837,10 @@
             "items",
             "{{itemId}}"
           ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Blue Nike Water Bottle (updated)\",\n  \"description\": \"Updated: the bottle also has a red sticker with initials R.C. on the side.\",\n  \"category\": \"Bags & Accessories\",\n  \"location\": \"Canteen / Food Court\",\n  \"date\": \"2026-11-20\",\n  \"type\": \"Lost\"\n}"
         },
         "description": "CRUD update by the owner."
       },
@@ -713,35 +858,34 @@
       ]
     },
     {
-      "name": "18 - Update someone else's item (403)",
+      "name": "21 - Second student creates an item (201) -> saves otherItemId",
       "request": {
-        "method": "PUT",
+        "method": "POST",
         "header": [
           {
             "key": "Authorization",
-            "value": "Bearer {{adminToken}}"
+            "value": "Bearer {{ananyaToken}}"
           },
           {
             "key": "Content-Type",
             "value": "application/json"
           }
         ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"title\": \"Admin takeover attempt\"\n}"
-        },
         "url": {
-          "raw": "{{baseUrl}}/api/items/650000000000000000000001",
+          "raw": "{{baseUrl}}/api/items",
           "host": [
             "{{baseUrl}}"
           ],
           "path": [
             "api",
-            "items",
-            "650000000000000000000001"
+            "items"
           ]
         },
-        "description": "Forbidden case (this id does not exist so it returns 404 first - swap in a real item owned by another student to see 403). Kept here as the placeholder for the ownership test."
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Casio FX-991 Calculator\",\n  \"description\": \"Casio FX-991ES Plus with the initials K.R. on the back, found after the mid-semester test.\",\n  \"category\": \"Electronics\",\n  \"location\": \"Examination Hall\",\n  \"date\": \"2026-11-22\",\n  \"type\": \"Found\"\n}"
+        },
+        "description": "Gives us an item owned by someone else, so the ownership checks below have something real to test against."
       },
       "event": [
         {
@@ -749,14 +893,61 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('rejected with 403 or 404', () => pm.expect([403, 404]).to.include(pm.response.code));"
+              "pm.test('201 Created', () => pm.response.to.have.status(201));",
+              "const b = pm.response.json();",
+              "pm.collectionVariables.set('otherItemId', b.data._id);",
+              "pm.test('owned by the second student', () => pm.expect(b.data.reportedBy._id).to.eql(pm.collectionVariables.get('ananyaId')));"
             ]
           }
         }
       ]
     },
     {
-      "name": "19 - Submit a claim (201) -> saves claimId",
+      "name": "22 - Update someone else's item (403)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{studentToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/items/{{otherItemId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "items",
+            "{{otherItemId}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Attempted takeover\"\n}"
+        },
+        "description": "Forbidden case: authenticated, but not the owner. This is the difference between authentication and authorization."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('403 Forbidden', () => pm.response.to.have.status(403));",
+              "pm.test('explains the ownership rule', () => pm.expect(pm.response.json().message).to.include('own'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "23 - Submit a claim (201) -> saves claimId",
       "request": {
         "method": "POST",
         "header": [
@@ -769,23 +960,23 @@
             "value": "application/json"
           }
         ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"message\": \"That is my bottle - it has a red sticker with my initials R.C. on the side and a dent near the base.\",\n  \"contact\": \"9876543210\"\n}"
-        },
         "url": {
-          "raw": "{{baseUrl}}/api/items/{{itemId}}/claims",
+          "raw": "{{baseUrl}}/api/items/{{otherItemId}}/claims",
           "host": [
             "{{baseUrl}}"
           ],
           "path": [
             "api",
             "items",
-            "{{itemId}}",
+            "{{otherItemId}}",
             "claims"
           ]
         },
-        "description": "Claim submission. NOTE: a user cannot claim their own item, so use an item reported by someone else (e.g. one from the seed data) to see 201. Point itemId at such an item first."
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"That calculator is mine - it has my initials K.R. on the back and the battery cover is loose.\",\n  \"contact\": \"9876543210\"\n}"
+        },
+        "description": "Claim submission with proof text. The item owner will review it."
       },
       "event": [
         {
@@ -793,15 +984,17 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('201 or 400 when claiming your own item', () => pm.expect([201, 400]).to.include(pm.response.code));",
-              "if (pm.response.code === 201) { pm.collectionVariables.set('claimId', pm.response.json().data._id); }"
+              "pm.test('201 Created', () => pm.response.to.have.status(201));",
+              "const b = pm.response.json();",
+              "pm.collectionVariables.set('claimId', b.data._id);",
+              "pm.test('starts as Pending', () => pm.expect(b.data.status).to.eql('Pending'));"
             ]
           }
         }
       ]
     },
     {
-      "name": "20 - Claim without token (401)",
+      "name": "24 - Claim without token (401)",
       "request": {
         "method": "POST",
         "header": [
@@ -810,23 +1003,23 @@
             "value": "application/json"
           }
         ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"message\": \"Anonymous claim should be rejected\"\n}"
-        },
         "url": {
-          "raw": "{{baseUrl}}/api/items/{{itemId}}/claims",
+          "raw": "{{baseUrl}}/api/items/{{otherItemId}}/claims",
           "host": [
             "{{baseUrl}}"
           ],
           "path": [
             "api",
             "items",
-            "{{itemId}}",
+            "{{otherItemId}}",
             "claims"
           ]
         },
-        "description": "Unauthorized claim attempt."
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"Anonymous claim should be rejected\"\n}"
+        },
+        "description": "Unauthorized access case on the nested claim route."
       },
       "event": [
         {
@@ -841,7 +1034,97 @@
       ]
     },
     {
-      "name": "21 - My claims (200)",
+      "name": "25 - Claim your own item (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{studentToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/items/{{itemId}}/claims",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "items",
+            "{{itemId}}",
+            "claims"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"Trying to claim the item I reported myself.\"\n}"
+        },
+        "description": "Business rule: you cannot claim your own report."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
+              "pm.test('business rule explained', () => pm.expect(pm.response.json().message).to.include('your own'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "26 - Duplicate claim on the same item (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{studentToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/items/{{otherItemId}}/claims",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "items",
+            "{{otherItemId}}",
+            "claims"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"Second claim on the same item, which must be refused.\"\n}"
+        },
+        "description": "The unique {item, claimant} index in the Claim schema prevents double claims."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
+              "pm.test('duplicate explained', () => pm.expect(pm.response.json().message).to.include('already'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "27 - My claims (200)",
       "request": {
         "method": "GET",
         "header": [
@@ -861,7 +1144,7 @@
             "mine"
           ]
         },
-        "description": "Claims submitted by the logged-in user."
+        "description": "Claims the logged-in user submitted on other people's items."
       },
       "event": [
         {
@@ -869,30 +1152,101 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('200 OK', () => pm.response.to.have.status(200));"
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const b = pm.response.json();",
+              "pm.test('contains the claim just submitted', () => pm.expect(b.data.some(c => c._id === pm.collectionVariables.get('claimId'))).to.eql(true));"
             ]
           }
         }
       ]
     },
     {
-      "name": "22 - Approve a claim (200)",
+      "name": "28 - Claims received on my items (200)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{ananyaToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/claims/received",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "claims",
+            "received"
+          ]
+        },
+        "description": "Claims other users submitted on items this user reported."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const b = pm.response.json();",
+              "pm.test('owner sees the incoming claim', () => pm.expect(b.data.some(c => c._id === pm.collectionVariables.get('claimId'))).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "29 - Owner cannot see a claim on someone else's item (403)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{ananyaToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/items/{{itemId}}/claims",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "items",
+            "{{itemId}}",
+            "claims"
+          ]
+        },
+        "description": "Claims are only visible to the item owner and admins."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "30 - Approve the claim as admin (200)",
       "request": {
         "method": "PATCH",
         "header": [
           {
             "key": "Authorization",
-            "value": "Bearer {{studentToken}}"
+            "value": "Bearer {{adminToken}}"
           },
           {
             "key": "Content-Type",
             "value": "application/json"
           }
         ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"status\": \"Approved\",\n  \"reviewNote\": \"Verified the initials on the sticker.\"\n}"
-        },
         "url": {
           "raw": "{{baseUrl}}/api/claims/{{claimId}}",
           "host": [
@@ -904,7 +1258,11 @@
             "{{claimId}}"
           ]
         },
-        "description": "Owner or admin approves the claim; the item then moves to Claimed."
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Approved\",\n  \"reviewNote\": \"Verified the initials on the back cover.\"\n}"
+        },
+        "description": "Approve/reject flow. Approving also moves the item to Claimed and auto-rejects competing claims."
       },
       "event": [
         {
@@ -913,19 +1271,101 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('200 OK', () => pm.response.to.have.status(200));",
-              "pm.test('claim approved', () => pm.expect(pm.response.json().data.status).to.eql('Approved'));"
+              "const b = pm.response.json();",
+              "pm.test('claim is Approved', () => pm.expect(b.data.status).to.eql('Approved'));",
+              "pm.test('reviewer recorded', () => pm.expect(b.data.reviewedBy).to.be.an('object'));"
             ]
           }
         }
       ]
     },
     {
-      "name": "23 - Duplicate check (custom feature)",
+      "name": "31 - Item becomes Claimed after approval (200)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{ananyaToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/items/{{otherItemId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "items",
+            "{{otherItemId}}"
+          ]
+        },
+        "description": "Proves the claim decision propagates to the item's status."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('item status is Claimed', () => pm.expect(pm.response.json().data.item.status).to.eql('Claimed'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "32 - Re-reviewing a decided claim (400)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/claims/{{claimId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "claims",
+            "{{claimId}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Rejected\"\n}"
+        },
+        "description": "A claim can only be decided once."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
+              "pm.test('state machine explained', () => pm.expect(pm.response.json().message).to.include('already'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "33 - Duplicate check (custom feature)",
       "request": {
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "{{baseUrl}}/api/items/duplicates?title=Black Dell laptop&category=Electronics&location=Central Library&type=Lost",
+          "raw": "{{baseUrl}}/api/items/duplicates?title=Black%20Dell%20laptop&category=Electronics&location=Central%20Library&type=Lost",
           "host": [
             "{{baseUrl}}"
           ],
@@ -962,14 +1402,16 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('200 OK', () => pm.response.to.have.status(200));",
-              "pm.test('returns an array', () => pm.expect(pm.response.json().data).to.be.an('array'));"
+              "const b = pm.response.json();",
+              "pm.test('returns scored candidates', () => pm.expect(b.data).to.be.an('array'));",
+              "pm.test('explains the result', () => pm.expect(b.message).to.be.a('string'));"
             ]
           }
         }
       ]
     },
     {
-      "name": "24 - Admin statistics (200)",
+      "name": "34 - Admin statistics (200)",
       "request": {
         "method": "GET",
         "header": [
@@ -989,7 +1431,7 @@
             "stats"
           ]
         },
-        "description": "Totals, lost vs found, pending claims and resolved items for the admin dashboard."
+        "description": "Everything the admin dashboard cards display."
       },
       "event": [
         {
@@ -999,15 +1441,17 @@
             "exec": [
               "pm.test('200 OK', () => pm.response.to.have.status(200));",
               "const d = pm.response.json().data;",
-              "pm.test('has item counts', () => pm.expect(d.items).to.have.property('total'));",
-              "pm.test('has claim counts', () => pm.expect(d.claims).to.have.property('pending'));"
+              "pm.test('item counts', () => pm.expect(d.items).to.have.property('total'));",
+              "pm.test('lost and found split', () => pm.expect(d.items).to.have.property('lost'));",
+              "pm.test('claim counts', () => pm.expect(d.claims).to.have.property('pending'));",
+              "pm.test('resolved count', () => pm.expect(d.items).to.have.property('resolved'));"
             ]
           }
         }
       ]
     },
     {
-      "name": "25 - Admin stats as student (403)",
+      "name": "35 - Admin route as a student (403)",
       "request": {
         "method": "GET",
         "header": [
@@ -1027,7 +1471,7 @@
             "stats"
           ]
         },
-        "description": "Role protection: a normal user must receive 403 Forbidden."
+        "description": "Role-based access control: a valid token is not enough, the role must be admin."
       },
       "event": [
         {
@@ -1036,14 +1480,56 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('403 Forbidden', () => pm.response.to.have.status(403));",
-              "pm.test('message explains why', () => pm.expect(pm.response.json().message).to.include('Admin'));"
+              "pm.test('role rule explained', () => pm.expect(pm.response.json().message).to.include('Admin'));"
             ]
           }
         }
       ]
     },
     {
-      "name": "26 - Admin updates item status (200)",
+      "name": "36 - Admin lists all items (200)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/admin/items?limit=50",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "admin",
+            "items"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "50"
+            }
+          ]
+        },
+        "description": "Admin view across all users, including resolved items."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('returns every listing', () => pm.expect(pm.response.json().data).to.be.an('array'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "37 - Admin changes item status (200)",
       "request": {
         "method": "PATCH",
         "header": [
@@ -1056,10 +1542,6 @@
             "value": "application/json"
           }
         ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"status\": \"Resolved\"\n}"
-        },
         "url": {
           "raw": "{{baseUrl}}/api/admin/items/{{itemId}}/status",
           "host": [
@@ -1073,7 +1555,11 @@
             "status"
           ]
         },
-        "description": "Admin moderation action."
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Resolved\"\n}"
+        },
+        "description": "Moderation action from the admin dashboard."
       },
       "event": [
         {
@@ -1089,7 +1575,43 @@
       ]
     },
     {
-      "name": "27 - Delete own item (200)",
+      "name": "38 - Admin lists all claims (200)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/admin/claims",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "admin",
+            "claims"
+          ]
+        },
+        "description": "Claim queue with claimant and item populated."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('returns claims', () => pm.expect(pm.response.json().data).to.be.an('array'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "39 - Delete own item (200)",
       "request": {
         "method": "DELETE",
         "header": [
@@ -1109,7 +1631,7 @@
             "{{itemId}}"
           ]
         },
-        "description": "CRUD delete - also removes the item's claims and uploaded image."
+        "description": "CRUD delete. Also removes the item's claims and any uploaded image."
       },
       "event": [
         {
@@ -1124,7 +1646,37 @@
       ]
     },
     {
-      "name": "28 - Unknown route (404)",
+      "name": "40 - Deleted item is gone (404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/items/{{itemId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "items",
+            "{{itemId}}"
+          ]
+        },
+        "description": "Confirms the delete actually happened."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 Not Found', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "41 - Unknown route (404)",
       "request": {
         "method": "GET",
         "header": [],
@@ -1138,7 +1690,7 @@
             "does-not-exist"
           ]
         },
-        "description": "Central 404 handler returns JSON, not an HTML error page."
+        "description": "The central 404 handler answers with JSON."
       },
       "event": [
         {
@@ -1146,7 +1698,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('404 Not Found', () => pm.response.to.have.status(404));"
+              "pm.test('404 Not Found', () => pm.response.to.have.status(404));",
+              "pm.test('JSON error, not an HTML page', () => pm.expect(pm.response.json().message).to.include('Route not found'));"
             ]
           }
         }
