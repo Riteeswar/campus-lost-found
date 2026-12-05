@@ -10,7 +10,8 @@
     "seed": "node seed/seed.js",
     "seed:fresh": "node seed/seed.js --fresh",
     "check:db": "node scripts/check-db.js",
-    "test:api": "newman run postman/Campus_Lost_Found.postman_collection.json --env-var baseUrl=http://localhost:5000 --reporters cli,htmlextra --reporter-htmlextra-export postman/api-test-report.html --reporter-htmlextra-title \"Campus Lost & Found - API test report\" --reporter-htmlextra-skipHeaders Authorization"
+    "test:api": "newman run postman/Campus_Lost_Found.postman_collection.json --env-var baseUrl=http://localhost:5000 --reporters cli,htmlextra --reporter-htmlextra-export postman/api-test-report.html --reporter-htmlextra-title \"Campus Lost & Found - API test report\" --reporter-htmlextra-skipHeaders Authorization",
+    "set-password": "node scripts/set-password.js"
   },
   "engines": {
     "node": ">=18"

@@ -131,7 +131,7 @@ Plus two collection-level shots:
 
 | Symptom | Cause |
 |---|---|
-| `04/05/06` return 401 | `npm run seed` was never run, or the demo passwords were changed — update the collection variables |
+| `04/05/06` return 401 | `npm run seed` was never run, or the account already existed with a different password (the seed prints `= user exists` and never overwrites it). Fix: `npm run set-password -- <email> Student@123` |
 | `14` returns 401 | Token variables are empty because an earlier login failed; run the collection from the top, not from request 14 |
 | `23` returns 400 "already submitted" | The collection was run twice against the same database — the item from run 1 still has your claim. Use `npm run seed:fresh` and run again, or point at a fresh database |
 | `31` shows `Open` instead of `Claimed` | Request 30 was skipped or failed, so no claim was approved |
